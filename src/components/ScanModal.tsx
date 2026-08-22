@@ -51,34 +51,48 @@ async function createCompactThumbnail(dataUrl: string, maxDim = 180): Promise<st
       resolve(dataUrl || '');
       return;
     }
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      let { width, height } = img;
-      if (width > height) {
-        if (width > maxDim) {
-          height = Math.round((height * maxDim) / width);
-          width = maxDim;
+    const timeout = setTimeout(() => resolve(dataUrl), 1000);
+    try {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        clearTimeout(timeout);
+        try {
+          const canvas = document.createElement('canvas');
+          let { width, height } = img;
+          if (width > height) {
+            if (width > maxDim) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            }
+          } else {
+            if (height > maxDim) {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          canvas.width = Math.max(1, width);
+          canvas.height = Math.max(1, height);
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
+          } else {
+            resolve(dataUrl);
+          }
+        } catch {
+          resolve(dataUrl);
         }
-      } else {
-        if (height > maxDim) {
-          width = Math.round((width * maxDim) / height);
-          height = maxDim;
-        }
-      }
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', 0.75));
-      } else {
+      };
+      img.onerror = () => {
+        clearTimeout(timeout);
         resolve(dataUrl);
-      }
-    };
-    img.onerror = () => resolve(dataUrl);
-    img.src = dataUrl;
+      };
+      img.src = dataUrl;
+    } catch {
+      clearTimeout(timeout);
+      resolve(dataUrl);
+    }
   });
 }
 
@@ -226,7 +240,7 @@ export const ScanModal: React.FC<ScanModalProps> = ({
       setScanProgressText(
         mode === 'receipt'
           ? 'Extracting vegetarian receipt items via Gemini OCR...'
-          : 'Gemini 2.5 Flash identifying vegetarian food items & quantities...'
+          : 'Gemini identifying vegetarian food items & quantities...'
       );
     }, 900);
 
@@ -244,9 +258,6 @@ export const ScanModal: React.FC<ScanModalProps> = ({
           mimeType: 'image/jpeg',
         }),
       });
-
-      clearTimeout(timer1);
-      clearTimeout(timer2);
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
@@ -293,6 +304,8 @@ export const ScanModal: React.FC<ScanModalProps> = ({
       }
       setErrorMessage(userFriendlyMsg);
     } finally {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
       setIsScanning(false);
     }
   };
