@@ -2,6 +2,8 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { initializeFirestore, doc, getDocFromServer } from 'firebase/firestore';
 
+import firebaseConfigJson from '../../firebase-applet-config.json';
+
 export interface FirebaseConfigShape {
   projectId?: string;
   appId?: string;
@@ -15,24 +17,22 @@ export interface FirebaseConfigShape {
   recaptchaSiteKey?: string;
 }
 
-// 1. Try to load local config file if present (using import.meta.glob so a missing file won't fail compilation)
-const configGlob = import.meta.glob<any>('../../firebase-applet-config.json', { eager: true });
-const rawConfig = (configGlob['../../firebase-applet-config.json'] as any)?.default || configGlob['../../firebase-applet-config.json'] || {};
+const rawConfig: any = firebaseConfigJson || {};
 
 // 2. Merge with environment variable fallbacks
 export const firebaseConfig: FirebaseConfigShape = {
-  projectId: rawConfig.projectId || import.meta.env.VITE_FIREBASE_PROJECT_ID || 'dummy-project-id',
-  appId: rawConfig.appId || import.meta.env.VITE_FIREBASE_APP_ID || '1:000000000000:web:000000000000',
-  apiKey: rawConfig.apiKey || import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyDummyKeyForFallback00000000000',
+  projectId: rawConfig.projectId || import.meta.env.VITE_FIREBASE_PROJECT_ID || 'weighty-temple-5s7sz',
+  appId: rawConfig.appId || import.meta.env.VITE_FIREBASE_APP_ID || '',
+  apiKey: rawConfig.apiKey || import.meta.env.VITE_FIREBASE_API_KEY || '',
   authDomain:
     rawConfig.authDomain ||
     import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ||
-    `${rawConfig.projectId || import.meta.env.VITE_FIREBASE_PROJECT_ID || 'dummy-project-id'}.firebaseapp.com`,
+    `${rawConfig.projectId || 'weighty-temple-5s7sz'}.firebaseapp.com`,
   firestoreDatabaseId: rawConfig.firestoreDatabaseId || import.meta.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || undefined,
   storageBucket:
     rawConfig.storageBucket ||
     import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ||
-    `${rawConfig.projectId || import.meta.env.VITE_FIREBASE_PROJECT_ID || 'dummy-project-id'}.firebasestorage.app`,
+    `${rawConfig.projectId || 'weighty-temple-5s7sz'}.firebasestorage.app`,
   messagingSenderId: rawConfig.messagingSenderId || import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
   measurementId: rawConfig.measurementId || import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || '',
   oAuthClientId: rawConfig.oAuthClientId || import.meta.env.VITE_FIREBASE_OAUTH_CLIENT_ID || '',

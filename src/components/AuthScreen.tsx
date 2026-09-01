@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Leaf, Sparkles, Mail, Lock, User as UserIcon, ArrowRight, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
+import { Leaf, Sparkles, Mail, Lock, User as UserIcon, ArrowRight, Eye, EyeOff, CheckCircle2, PlayCircle, ShieldAlert, KeyRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export const AuthScreen: React.FC = () => {
-  const { signInWithGoogle, signInWithEmail, signUpWithEmail, error, clearError } = useAuth();
+  const { signInWithGoogle, signInWithEmail, signUpWithEmail, signInWithDemo, error, clearError } = useAuth();
 
   const [isSignUp, setIsSignUp] = useState<boolean>(false);
   const [email, setEmail] = useState<string>('');
@@ -53,6 +53,12 @@ export const AuthScreen: React.FC = () => {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleDemoAccess = () => {
+    setFormError(null);
+    clearError();
+    signInWithDemo(name || (email ? email.split('@')[0] : 'Vegetarian Chef'), email || 'chef@pantrypilot.local');
   };
 
   const displayError = formError || error;
@@ -121,42 +127,70 @@ export const AuthScreen: React.FC = () => {
           </button>
         </div>
 
-        {/* Error message */}
+        {/* Error message / Firebase notice */}
         {displayError && (
-          <div className="mb-4 p-3 rounded-xl bg-[#FEF2F2] dark:bg-[#331515] border border-[#FEE2E2] dark:border-[#5C2323] text-[#991B1B] dark:text-[#FCA5A5] text-xs flex items-start gap-2">
-            <span className="font-bold">•</span>
-            <span>{displayError}</span>
+          <div className="mb-5 p-3.5 rounded-2xl bg-[#FEF2F2] dark:bg-[#331515] border border-[#FEE2E2] dark:border-[#5C2323] text-[#991B1B] dark:text-[#FCA5A5] text-xs space-y-2.5">
+            <div className="flex items-start gap-2">
+              <ShieldAlert className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+              <div className="leading-relaxed font-medium">
+                {displayError}
+              </div>
+            </div>
+            <div className="pt-2 border-t border-[#FEE2E2] dark:border-[#5C2323] flex items-center justify-between">
+              <span className="text-[11px] text-[#B91C1C] dark:text-[#FCA5A5]/80">Need instant access?</span>
+              <button
+                type="button"
+                onClick={handleDemoAccess}
+                className="px-2.5 py-1 bg-[#166534] hover:bg-[#14532D] text-white rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1"
+              >
+                <PlayCircle className="w-3.5 h-3.5" />
+                <span>Enter as Demo User</span>
+              </button>
+            </div>
           </div>
         )}
 
         {/* Google Sign-in Button */}
-        <button
-          type="button"
-          id="btn-google-auth"
-          onClick={handleGoogleSignIn}
-          disabled={isSubmitting}
-          className="w-full py-2.5 px-4 bg-white dark:bg-[#181614] hover:bg-[#FFFBF5] dark:hover:bg-[#262320] border border-[#E5E1D8] dark:border-[#3D3833] hover:border-[#D5D0C5] text-[#2D2926] dark:text-[#F5F3EF] rounded-xl font-medium text-xs flex items-center justify-center gap-2.5 transition-all shadow-xs disabled:opacity-60 mb-5"
-        >
-          <svg className="w-4 h-4" viewBox="0 0 24 24">
-            <path
-              fill="#4285F4"
-              d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-            />
-            <path
-              fill="#34A853"
-              d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.34 24 12 24z"
-            />
-            <path
-              fill="#FBBC05"
-              d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
-            />
-            <path
-              fill="#EA4335"
-              d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.34 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
-            />
-          </svg>
-          <span>Continue with Google</span>
-        </button>
+        <div className="space-y-2.5 mb-5">
+          <button
+            type="button"
+            id="btn-google-auth"
+            onClick={handleGoogleSignIn}
+            disabled={isSubmitting}
+            className="w-full py-2.5 px-4 bg-white dark:bg-[#181614] hover:bg-[#FFFBF5] dark:hover:bg-[#262320] border border-[#E5E1D8] dark:border-[#3D3833] hover:border-[#D5D0C5] text-[#2D2926] dark:text-[#F5F3EF] rounded-xl font-medium text-xs flex items-center justify-center gap-2.5 transition-all shadow-xs disabled:opacity-60"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24">
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.34 24 12 24z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.34 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
+              />
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          {/* Instant 1-Click Demo / Guest Access */}
+          <button
+            type="button"
+            id="btn-demo-auth"
+            onClick={handleDemoAccess}
+            className="w-full py-2.5 px-4 bg-[#F0FDF4] dark:bg-[#142E1F] hover:bg-[#DCFCE7] dark:hover:bg-[#1E4D2B] border border-[#DCFCE7] dark:border-[#1E4D2B] text-[#166534] dark:text-[#86EFAC] rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all"
+          >
+            <Sparkles className="w-4 h-4 text-[#166534] dark:text-[#86EFAC]" />
+            <span>Instant Demo Access (1-Click Start)</span>
+          </button>
+        </div>
 
         <div className="flex items-center gap-3 mb-5">
           <div className="flex-1 h-px bg-[#F0EAD6] dark:bg-[#3D3833]" />
