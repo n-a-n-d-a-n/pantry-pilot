@@ -35,9 +35,7 @@ Snap a photo. Gemini handles the rest - expiry tracking, zero-waste recipes, and
 
 ## 🎯 The Problem
 
-India wastes an estimated **68 million tonnes of food annually**, and at a household level it almost always comes down to the same thing: nobody remembers what's in the fridge until it's already spoiled. Existing pantry-tracking apps require manual logging of every item - which is exactly why adoption drops off within a week.
-
-**PantryPilot removes manual entry entirely. A photo is the only input the app needs.**
+Groceries can spoil before you remember what you bought. PantryPilot turns a grocery or receipt photo into a list of items with estimated shelf lives. Review the list, then use the ingredients closest to expiry to plan a vegetarian meal in Hindi or English.
 
 ---
 
@@ -93,7 +91,7 @@ flowchart TD
     API <-->|Identify groceries and generate recipes| AI["Google Gemini"]
 ```
 
-- **AI Reliability:** Three-tier model fallback chain with jittered exponential backoff retry, plus fail-safe fallback content generation across all AI endpoints - the app never shows a broken state, even during Gemini API congestion.
+- **AI reliability** — The Express server retries temporary Gemini failures and can switch models when a request fails.
 - **Data Isolation:** Every Firestore read/write is scoped to `users/{uid}/...` with default-deny security rules and per-field schema validation on writes.
 - **Honest Failure States:** An unrecognized photo shows a clear "couldn't identify anything" message rather than fabricating placeholder inventory.
 
