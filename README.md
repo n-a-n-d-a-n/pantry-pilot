@@ -84,6 +84,15 @@ Full light/dark theming with system-preference detection, and a warm-minimalist 
 
 ## 🏗️ Architecture
 
+```mermaid
+flowchart TD
+    UI["PantryPilot · React app"]
+    UI <-->|Sign in| Auth["Firebase Authentication"]
+    UI <-->|Read and save pantry items| DB["Cloud Firestore"]
+    UI <-->|Grocery photos and recipe requests| API["Node.js · Express API"]
+    API <-->|Identify groceries and generate recipes| AI["Google Gemini"]
+```
+
 - **AI Reliability:** Three-tier model fallback chain with jittered exponential backoff retry, plus fail-safe fallback content generation across all AI endpoints - the app never shows a broken state, even during Gemini API congestion.
 - **Data Isolation:** Every Firestore read/write is scoped to `users/{uid}/...` with default-deny security rules and per-field schema validation on writes.
 - **Honest Failure States:** An unrecognized photo shows a clear "couldn't identify anything" message rather than fabricating placeholder inventory.
