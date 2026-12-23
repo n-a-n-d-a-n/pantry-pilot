@@ -109,25 +109,26 @@ flowchart TD
 ### Installation
 
 ```bash
-# Clone the repository
-git clone https://github.com/n-a-n-d-a-n/pantrypilot.git
-cd pantrypilot
-
-# Install dependencies
+git clone https://github.com/n-a-n-d-a-n/pantry-pilot.git
+cd pantry-pilot
 npm install
-
-# Set up environment variables (see below)
-cp .env.example .env.local
-
-# Run the development server
-npm run dev
+cp .env.example .env
 ```
 
-The app will be available at `http://localhost:5173` (or the port Vite assigns).
+In PowerShell, use `Copy-Item .env.example .env` for the last step.
 
-### Build for Production
+Before starting the app, configure both files described in [Environment Variables](#-environment-variables). Then run `npm run dev` and open [PantryPilot](http://localhost:3000).
+
+### Check the setup
+
+- Open [the health endpoint](http://localhost:3000/api/health). The server should return `"status": "ok"` and a timestamp. This checks Express only.
+- Sign in, add a pantry item and refresh the page to check that Firestore saved it.
+- Upload a grocery photo and review the detected items to test the Gemini integration.
+
+### Type checking and production build
 
 ```bash
+npm run lint
 npm run build
 ```
 
@@ -135,20 +136,33 @@ npm run build
 
 ## 🔑 Environment Variables
 
-Create a `.env.local` file in the project root:
+The app needs two local files in the repository root. Git ignores both.
 
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
+1. **`.env`** — Set `GEMINI_API_KEY` to your own key. Express loads this file through `dotenv`. Keep the key on the server and leave the `VITE_` prefix off it.
+2. **`firebase-applet-config.json`** — Create this file with your Firebase web app settings. The client [imports it directly](src/lib/firebase.ts), so it must exist even when you configure Firebase through environment variables.
+
+Choose one Firebase setup:
+
+- **JSON configuration** — Replace the sample values below with those from your Firebase web app. Add `firestoreDatabaseId` if you use a named database.
+- **Environment configuration** — Save `{}` in the JSON file and fill in the `VITE_FIREBASE_*` values in `.env`. Nonempty JSON fields take precedence.
+
+```json
+{
+  "apiKey": "YOUR_FIREBASE_WEB_API_KEY",
+  "authDomain": "YOUR_PROJECT_ID.firebaseapp.com",
+  "projectId": "YOUR_PROJECT_ID",
+  "appId": "YOUR_FIREBASE_APP_ID"
+}
 ```
 
-You'll also need to add your Firebase project configuration - see `firebase-applet-config.json` for the expected shape (do **not** commit real production credentials to a public repo; use environment-specific config or Firebase's recommended client-config practices for public repos).
+Enable Google or Email/Password sign-in in Firebase Authentication and apply the [Firestore rules](firestore.rules) to your database. Restart the development server after changing configuration.
 
 ---
 
 ## 📁 Project Structure
 
 ```
-pantrypilot/
+pantry-pilot/
 ├── src/
 │   ├── components/       # UI components (modals, dashboard, navbar)
 │   ├── context/          # React context (Theme, Auth, Firebase Health)
