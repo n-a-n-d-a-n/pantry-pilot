@@ -93,7 +93,18 @@ flowchart TD
 
 - **AI reliability** — The Express server retries temporary Gemini failures and can switch models when a request fails.
 - **Data Isolation:** Every Firestore read/write is scoped to `users/{uid}/...` with default-deny security rules and per-field schema validation on writes.
-- **Honest Failure States:** An unrecognized photo shows a clear "couldn't identify anything" message rather than fabricating placeholder inventory.
+- **Scan results** — If Gemini cannot process a request during heavy traffic, the [scan handler](server.ts) can return editable sample items with a notice. Retry the scan or check every item before saving. These samples may have no connection to the uploaded photo.
+
+### Check the server without using a Gemini request
+
+With the [development server running](#-getting-started), run the following in a second terminal. Use `curl.exe` in Windows PowerShell.
+
+```bash
+curl -i http://localhost:3000/api/health
+curl -i -H "Content-Type: application/json" -d "{}" http://localhost:3000/api/scan/groceries
+```
+
+The first request should return HTTP 200 and a timestamp. The second deliberately omits the image and should return HTTP 400 with `Missing imageBase64 in request body`. These checks cover server availability and input validation. Use a real photo to check recognition.
 
 ---
 
